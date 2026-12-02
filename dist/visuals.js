@@ -9,7 +9,29 @@ export function insignia(id, size = 64) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
 }
 export function coverArt() {
-  return `<div class="draft-composition" aria-hidden="true"><div class="draft-orbit"></div>${["P", "B", "S", "G", "M"].map((id, i) => `<div class="draft-symbol symbol-${i}" style="color:${["#405B89", "#A45A38", "#77736A", "#4D7256", "#69536F"][i]}">${insignia(id, 100)}</div>`).join("")}<div class="draft-center">5</div><span class="draft-caption">INDEPENDENT DIMENSIONS / SHARED POSSIBILITIES</span></div>`;
+  const archetypes = [
+    {
+      id: "P",
+      name: "Prototyper",
+      note: "Explore possibilities",
+      color: "#405B89",
+    },
+    { id: "B", name: "Builder", note: "Make ideas usable", color: "#A45A38" },
+    {
+      id: "S",
+      name: "Sweeper",
+      note: "Find the simpler way",
+      color: "#77736A",
+    },
+    { id: "G", name: "Grower", note: "Improve what matters", color: "#4D7256" },
+    {
+      id: "M",
+      name: "Maintainer",
+      note: "Keep things dependable",
+      color: "#69536F",
+    },
+  ];
+  return `<section class="archetype-key" aria-labelledby="archetype-heading"><h2 id="archetype-heading">The five archetypes</h2><ul>${archetypes.map((a) => `<li><div class="archetype-glyph" style="color:${a.color}">${insignia(a.id, 48)}</div><div><h3>${a.name}</h3><p>${a.note}</p></div></li>`).join("")}</ul></section>`;
 }
 export function radar(results) {
   const cx = 200,
