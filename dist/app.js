@@ -41,7 +41,7 @@ function button(text, id, kind = "ink-button") {
   return `<button class="${kind}" id="${id}">${text}</button>`;
 }
 function home() {
-  main.innerHTML = `<section class="page cover"><div><p class="eyebrow">A FIELD GUIDE TO YOUR WORK INTERESTS</p><h1 class="display">The<br>Boris Test<span class="title-period">.</span></h1><p class="cover-subtitle">Five dimensions of how you like to build.</p><p class="cover-description">Some work draws you in. Some work asks more of you.<br>Discover the activities you naturally find energizing.</p>${button(state ? (state.stage === "results" ? "View your results" : "Resume assessment") : "Begin assessment", "begin")}<div class="cover-meta"><span>3–5 MINUTES</span><span>25 QUESTIONS</span><span>NO ACCOUNT</span></div></div><div class="cover-art">${coverArt()}<p class="art-note">Different ways of contributing.<br>Equal room to matter.</p></div></section><section class="cover-bottom"><p>Interest is a starting point, not a limit.</p><span>An independent assessment inspired by Boris Cherny’s five engineering archetypes.</span></section>`;
+  main.innerHTML = `<section class="page cover"><div><p class="eyebrow">A FIELD GUIDE TO YOUR WORK INTERESTS</p><h1 class="display">The<br>Boris Test<span class="title-period">.</span></h1><p class="cover-subtitle">Five dimensions of how you like to build.</p><p class="cover-description">Some work draws you in. Some work asks more of you.<br> Discover the activities you naturally find energizing.</p>${button(state ? (state.stage === "results" ? "View your results" : "Resume assessment") : "Begin assessment", "begin")}<div class="cover-meta"><span>3–5 MINUTES</span><span>25 QUESTIONS</span><span>NO ACCOUNT</span></div></div><div class="cover-art">${coverArt()}<p class="art-note">Different ways of contributing.<br>Equal room to matter.</p></div></section><section class="cover-bottom"><p>Interest is a starting point, not a limit.</p><span>An independent assessment inspired by Boris Cherny’s five engineering archetypes.</span></section>`;
   $("#begin").onclick = () => {
     if (state)
       navigate(state.stage === "results" ? "#/results" : "#/assessment");
@@ -49,16 +49,20 @@ function home() {
   };
 }
 function introduction() {
-  main.innerHTML = `<section class="page methodology"><p class="eyebrow">BEFORE YOU BEGIN</p><h1>Follow your interest.</h1><p class="intro">Developers contribute in many different ways. This assessment explores which kinds of work you naturally find interesting or energizing.</p><div class="rules"><div><b>DRAW FROM LIFE</b><span>Think about professional work, personal projects, education, open-source contributions, or other creative and technical activities.</span></div><div><b>IMAGINE SUPPORT</b><span>Imagine that each activity is equally valuable, and that you have the necessary skills, time, resources, and support.</span></div><div><b>RATE ENJOYMENT</b><span>Rate how much you would enjoy the activity itself, rather than how good you are at it, whether you have done it before, or whether you think you should enjoy it.</span></div><div><b>MAKE ROOM FOR UNKNOWN</b><span>If you haven’t experienced an activity, imagine doing it. If you genuinely cannot judge how you would feel, select “Can’t judge.”</span></div></div><p>No time limit. You can revisit any answer. Progress is saved on this device.</p>${button("Start the questions", "start")}<p class="tiny">Exploratory, not yet scientifically validated. For reflection, never employment decisions.</p></section>`;
+  main.innerHTML = `<section class="page methodology"><p class="eyebrow">BEFORE YOU BEGIN</p><h1>Follow your interest.</h1><p class="intro">Developers contribute in many different ways. This assessment explores which kinds of work you naturally find interesting or energizing.</p><div class="rules"><div><b>DRAW FROM LIFE</b><span>Think about professional work, personal projects, education, open-source contributions, or other creative and technical activities.</span></div><div><b>IMAGINE SUPPORT</b><span>Imagine that each activity is equally valuable, and that you have the necessary skills, time, resources, and support.</span></div><div><b>RATE ENJOYMENT</b><span>Rate how much you would enjoy the activity itself, rather than how good you are at it, whether you have done it before, or whether you think you should enjoy it.</span></div><div><b>MAKE ROOM FOR UNKNOWN</b><span>If you haven’t experienced an activity, imagine doing it. If you genuinely cannot judge how you would feel, select “Can’t judge.”</span></div></div><p>No time limit. You can revisit any answer. Progress is saved on this device.</p>${button(state ? "Return to assessment" : "Start the questions", "start")}<p class="tiny">Exploratory, not yet scientifically validated. For reflection, never employment decisions.</p></section>`;
   $("#start").onclick = () => {
-    state = createState();
+    state ??= createState();
     persist();
-    navigate("#/assessment");
+    navigate(state.stage === "results" ? "#/results" : "#/assessment");
   };
 }
 function assessment() {
   if (!state) {
     navigate("#/introduction");
+    return;
+  }
+  if (state.stage === "results") {
+    navigate("#/results");
     return;
   }
   if (state.stage === "exposure") {
@@ -217,21 +221,23 @@ function results() {
         navigate("#/assessment");
       },
     );
-  $("#delete").onclick = () =>
-    confirmAction(
-      "Delete your local assessment?",
-      "This removes saved answers, exposure ratings, and results from this browser. Downloaded copies are unaffected.",
-      () => {
-        if (clear()) {
-          state = null;
-          navigate("#/");
-          status("Local assessment data deleted.");
-        } else
-          status(
-            "Browser storage could not be cleared. Please clear this site’s data in browser settings.",
-          );
-      },
-    );
+  $("#delete").onclick = requestDeletion;
+}
+function requestDeletion() {
+  confirmAction(
+    "Delete your local assessment?",
+    "This removes saved answers, exposure ratings, and results from this browser. Downloaded copies are unaffected.",
+    () => {
+      if (clear()) {
+        state = null;
+        navigate("#/");
+        status("Local assessment data deleted.");
+      } else
+        status(
+          "Browser storage could not be cleared. Please clear this site’s data in browser settings.",
+        );
+    },
+  );
 }
 async function copy(text) {
   try {
@@ -248,6 +254,11 @@ async function copy(text) {
 function modal(content) {
   const d = document.createElement("dialog");
   d.innerHTML = `<div class="dialog-inner"><button class="close" aria-label="Close">×</button>${content}</div>`;
+  const title = d.querySelector("h2");
+  if (title) {
+    title.id = "dialog-title";
+    d.setAttribute("aria-labelledby", title.id);
+  }
   document.body.append(d);
   d.querySelector(".close").onclick = () => d.close();
   d.addEventListener("close", () => d.remove());
@@ -336,4 +347,8 @@ window.addEventListener("keydown", (e) => {
 });
 $("#privacy-btn").onclick = () => $("#privacy-dialog").showModal();
 $("#privacy-dialog .close").onclick = () => $("#privacy-dialog").close();
+$("#privacy-delete").onclick = () => {
+  $("#privacy-dialog").close();
+  requestDeletion();
+};
 render();

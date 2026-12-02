@@ -42,6 +42,12 @@ The five conceptual dimensions have not been established empirically. Hypothetic
 
 ## Manual verification
 
+Automated regression coverage includes score bounds, neutral and uncertain answers, independent dimensions, edits, randomized-order persistence, deletion, blocked browser storage, malformed saved data, partial-profile interpretation, private share URLs, and valid SVG card attributes when scores are missing. Run `npm run check` before deployment.
+
+When revisiting the instructions, use **Return to assessment** and verify that the question order and answers are preserved. The Privacy menu provides local deletion during incomplete assessments as well as after completion. Dialogs have accessible names, and standard browser focus and reduced-motion behavior are preserved. These checks are not a substitute for an independent assistive-technology audit.
+
+Interpretive cutoffs (including the ten-point “close scores” convention) are descriptive writing heuristics, not validated thresholds or population norms. Missing dimensions are explicitly excluded from overall interpretations.
+
 Complete an assessment using both numeric choices and uncertainty; refresh midway to confirm order and answers resume. Edit an answer after completion and verify recalculation. Use at least two uncertain responses within one dimension to verify an unavailable score and radar gap. Check PNG and JSON downloads, plain-text copying, print preview, keyboard focus, reduced-motion settings, 375px mobile layout, and local data deletion.
 
 ## Attribution

@@ -20,16 +20,18 @@ export function createState() {
     completedAt: null,
   };
 }
-export function save(state, storage = localStorage) {
+export function save(state, storage) {
   try {
+    storage ??= globalThis.localStorage;
     storage.setItem(KEY, JSON.stringify(state));
     return true;
   } catch {
     return false;
   }
 }
-export function load(storage = localStorage) {
+export function load(storage) {
   try {
+    storage ??= globalThis.localStorage;
     const s = JSON.parse(storage.getItem(KEY));
     if (
       !s ||
@@ -40,6 +42,14 @@ export function load(storage = localStorage) {
       s.order.some((id) => !questions.some((q) => q.id === id)) ||
       !s.answers ||
       !s.exposure ||
+      typeof s.answers !== "object" ||
+      typeof s.exposure !== "object" ||
+      Array.isArray(s.answers) ||
+      Array.isArray(s.exposure) ||
+      !Number.isFinite(s.startedAt) ||
+      s.startedAt <= 0 ||
+      (s.completedAt !== null &&
+        (!Number.isFinite(s.completedAt) || s.completedAt < s.startedAt)) ||
       !Number.isInteger(s.index) ||
       s.index < 0 ||
       s.index > 24 ||
@@ -63,8 +73,9 @@ export function load(storage = localStorage) {
     return null;
   }
 }
-export function clear(storage = localStorage) {
+export function clear(storage) {
   try {
+    storage ??= globalThis.localStorage;
     storage.removeItem(KEY);
     return true;
   } catch {

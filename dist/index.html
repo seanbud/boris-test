@@ -28,19 +28,26 @@
     <footer class="site-footer">
       <span>QUESTIONNAIRE v1.0</span
       ><a href="#/methodology">Methodology &amp; limitations</a
-      ><span>Independent instrument · no data leaves this browser</span>
+      ><span>Independent instrument · responses stay on this device</span>
     </footer>
-    <dialog id="privacy-dialog">
+    <dialog id="privacy-dialog" aria-labelledby="privacy-title">
       <div class="dialog-inner">
         <button class="close" aria-label="Close">×</button>
         <p class="eyebrow">PRIVACY NOTE</p>
-        <h2>Your responses stay with you.</h2>
+        <h2 id="privacy-title">Your responses stay with you.</h2>
         <p>
           The Boris Test calculates results entirely in this browser. Progress
           is stored only on this device so you can return to it. No names, email
           addresses, analytics, or responses are sent anywhere.
         </p>
-        <p>You can delete local data at any time from your results page.</p>
+        <p>
+          You can delete your locally saved assessment at any time. GitHub Pages
+          receives ordinary page requests; questionnaire responses are never
+          included.
+        </p>
+        <button class="outline-button" id="privacy-delete">
+          Delete saved assessment
+        </button>
       </div>
     </dialog>
     <script type="module" src="app.js"></script>

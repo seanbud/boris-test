@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { score, calculate } from "../dist/scoring.js";
+import {
+  score,
+  calculate,
+  interpretation,
+  interestExposure,
+} from "../dist/scoring.js";
 import { questions } from "../dist/data.js";
 import {
   createState,
@@ -11,7 +16,11 @@ import {
   clear,
   answer,
 } from "../dist/state.js";
-import { researchExport } from "../dist/export.js";
+import {
+  researchExport,
+  assessmentURL,
+  resultCardSVG,
+} from "../dist/export.js";
 
 test("minimum, maximum, and neutral scores", () => {
   assert.equal(score([1, 1, 1, 1, 1]).display, 0);
@@ -84,4 +93,95 @@ test("research export excludes identifying metadata and preserves uncertainty", 
   assert.equal(data.itemResponses[1].response, 5);
   assert.equal(data.itemResponses.length, 25);
   assert.equal("startedAt" in data, false);
+});
+test("partial profiles do not infer a complete or evenly distributed profile", () => {
+  const one = calculate({ P1: 5, P2: 5, P3: 5, P4: 5 });
+  assert.match(interpretation(one), /not to compare/);
+  const two = calculate({
+    P1: 5,
+    P2: 5,
+    P3: 5,
+    P4: 5,
+    B1: 5,
+    B2: 5,
+    B3: 5,
+    B4: 5,
+  });
+  assert.match(interpretation(two), /partial profile: 2 of 5/);
+  assert.match(interpretation(calculate({})), /not enough information/);
+});
+test("neutral interest and exposure are interpreted without claiming ability", () => {
+  const neutral = calculate(
+    Object.fromEntries(questions.map((q) => [q.id, 3])),
+  );
+  assert.match(interpretation(neutral), /fairly even/);
+  assert.match(interestExposure(neutral[0], 3), /mixed or moderate/);
+  assert.match(interestExposure({ ...neutral[0], raw: 100 }, 0), /unexplored/);
+  assert.match(
+    interestExposure({ ...neutral[0], raw: 0 }, 3),
+    /less intrinsically motivating/,
+  );
+});
+test("sharing strips query parameters and result fragments", () => {
+  assert.equal(
+    assessmentURL(
+      "https://example.com/boris-test/?email=private@example.com#/results",
+    ),
+    "https://example.com/boris-test/",
+  );
+});
+test("blocked access to the storage property does not crash the application", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("Blocked storage");
+    },
+  });
+  try {
+    assert.equal(load(), null);
+    assert.equal(save(createState()), false);
+    assert.equal(clear(), false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  }
+});
+test("malformed storage objects and timestamps are rejected", () => {
+  for (const patch of [
+    { answers: [] },
+    { exposure: "invalid" },
+    { startedAt: null },
+    { completedAt: -1 },
+  ]) {
+    assert.equal(
+      load({ getItem: () => JSON.stringify({ ...createState(), ...patch }) }),
+      null,
+    );
+  }
+});
+test("results cards with missing scores produce valid non-duplicated SVG attributes", () => {
+  const partial = calculate({
+    P1: 5,
+    P2: 5,
+    P3: 5,
+    P4: 5,
+    B1: 4,
+    B2: 4,
+    B3: 4,
+    B4: 4,
+  });
+  const svg = resultCardSVG(partial, "https://example.com/test/");
+  assert.match(svg, /INSUFFICIENT INFORMATION/);
+  assert.match(svg, /https:\/\/example.com\/test\//);
+  for (const tag of svg.match(/<[a-z][^>]*>/g)) {
+    const attributes = [...tag.matchAll(/\s([\w:-]+)="[^"]*"/g)].map(
+      (m) => m[1],
+    );
+    assert.equal(
+      attributes.length,
+      new Set(attributes).size,
+      `Duplicate attributes in ${tag}`,
+    );
+  }
 });

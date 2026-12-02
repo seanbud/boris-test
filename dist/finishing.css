@@ -385,6 +385,20 @@ main:focus {
   font-family: var(--sans);
   font-weight: 400;
 }
+.progress-head,
+.question-stem {
+  font-size: 0.875rem;
+}
+.text-button {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+.close {
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1;
+}
 .cover-description br:after {
   content: " ";
 }
