@@ -164,6 +164,26 @@
   padding-top: 2.5rem;
   padding-bottom: 3rem;
 }
+.answer-note {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 44rem;
+  margin: 1.5rem 0 0;
+}
+.answer-guide {
+  max-width: 700px;
+}
+.page.answer-guide h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+.answer-guide p {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.answer-guide .ink-button {
+  margin-top: 1rem;
+}
 .technical {
   margin-bottom: 0.7rem;
 }

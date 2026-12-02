@@ -45,11 +45,15 @@ function home() {
   $("#begin").onclick = () => {
     if (state)
       navigate(state.stage === "results" ? "#/results" : "#/assessment");
-    else navigate("#/introduction");
+    else {
+      state = createState();
+      persist();
+      navigate("#/assessment");
+    }
   };
 }
 function introduction() {
-  main.innerHTML = `<section class="page methodology"><p class="eyebrow">BEFORE YOU BEGIN</p><h1>Follow your interest.</h1><p class="intro">Developers contribute in many different ways. This assessment explores which kinds of work you naturally find interesting or energizing.</p><div class="rules"><div><b>DRAW FROM LIFE</b><span>Think about professional work, personal projects, education, open-source contributions, or other creative and technical activities.</span></div><div><b>IMAGINE SUPPORT</b><span>Imagine that each activity is equally valuable, and that you have the necessary skills, time, resources, and support.</span></div><div><b>RATE ENJOYMENT</b><span>Rate how much you would enjoy the activity itself, rather than how good you are at it, whether you have done it before, or whether you think you should enjoy it.</span></div><div><b>MAKE ROOM FOR UNKNOWN</b><span>If you haven’t experienced an activity, imagine doing it. If you genuinely cannot judge how you would feel, select “Can’t judge.”</span></div></div><p>No time limit. You can revisit any answer. Progress is saved on this device.</p>${button(state ? "Return to assessment" : "Start the questions", "start")}<p class="tiny">Exploratory, not yet scientifically validated. For reflection, never employment decisions.</p></section>`;
+  main.innerHTML = `<section class="page answer-guide"><h1>How to answer</h1><p>Rate how much you’d enjoy each activity — not your skill, experience, or what you think you should enjoy.</p><p>Assume each activity is equally valuable and you have the skills, time, resources, and support. Draw on work, study, personal projects, or imagine trying it.</p><p>If you can’t judge, choose “Can’t judge / unsure.”</p>${button(state ? "Back to the questions" : "Start the test", "start")}</section>`;
   $("#start").onclick = () => {
     state ??= createState();
     persist();
@@ -71,7 +75,7 @@ function assessment() {
   }
   const q = questions.find((q) => q.id === state.order[state.index]);
   const selected = state.answers[q.id];
-  main.innerHTML = `<section class="page assessment"><div class="progress-head"><span>${String(state.index + 1).padStart(2, "0")} / 25</span><span>WORK INTERESTS</span></div><div class="progress-rule" role="progressbar" aria-label="Preference questions answered" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${Object.keys(state.answers).length}"><span style="width:${Object.keys(state.answers).length * 4}%"></span></div><div class="question-page"><p class="question-stem">How much would you enjoy this activity?</p><h1 class="question-copy" id="question">${q.text}</h1><div class="options" role="group" aria-labelledby="question">${[
+  main.innerHTML = `<section class="page assessment"><div class="progress-head"><span>${String(state.index + 1).padStart(2, "0")} / 25</span><span>WORK INTERESTS</span></div><div class="progress-rule" role="progressbar" aria-label="Preference questions answered" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${Object.keys(state.answers).length}"><span style="width:${Object.keys(state.answers).length * 4}%"></span></div>${state.index === 0 ? '<p class="answer-note">Rate enjoyment, not skill or experience. Imagine each activity is equally valued and you have the skills, time, resources, and support. If you’re unsure, choose “Can’t judge.”</p>' : ""}<div class="question-page"><p class="question-stem">How much would you enjoy this activity?</p><h1 class="question-copy" id="question">${q.text}</h1><div class="options" role="group" aria-labelledby="question">${[
     ...scale,
     "Can’t judge / unsure",
   ]
@@ -81,7 +85,7 @@ function assessment() {
     })
     .join(
       "",
-    )}</div><div class="nav-row">${button(state.index ? "Previous" : "Instructions", "previous", "text-button")}<span class="keyhint">1–5 SELECT · 0 UNSURE · ENTER NEXT</span><button class="ink-button" id="next" ${!has(state.answers, q.id) ? "disabled" : ""}>${state.index === 24 ? "Continue" : "Next question"}</button></div></div></section>`;
+    )}</div><div class="nav-row">${button(state.index ? "Previous" : "How to answer", "previous", "text-button")}<span class="keyhint">1–5 SELECT · 0 UNSURE · ENTER NEXT</span><button class="ink-button" id="next" ${!has(state.answers, q.id) ? "disabled" : ""}>${state.index === 24 ? "Continue" : "Next question"}</button></div></div></section>`;
   document
     .querySelectorAll("[data-value]")
     .forEach(
