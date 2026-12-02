@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An independent developer work-preference assessment across five dimensions." />
+    <meta name="theme-color" content="#F6F4EF" />
+    <title>The Boris Test — Five dimensions of how you like to build</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="finishing.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+    <header class="site-header"><a href="#/" class="wordmark" aria-label="The Boris Test home">THE BORIS TEST <span>—</span> 01</a><button class="text-button" id="privacy-btn">Privacy</button></header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="site-footer"><span>QUESTIONNAIRE v1.0</span><a href="#/methodology">Methodology &amp; limitations</a><span>Independent instrument · no data leaves this browser</span></footer>
+    <dialog id="privacy-dialog"><div class="dialog-inner"><button class="close" aria-label="Close">×</button><p class="eyebrow">PRIVACY NOTE</p><h2>Your responses stay with you.</h2><p>The Boris Test calculates results entirely in this browser. Progress is stored only on this device so you can return to it. No names, email addresses, analytics, or responses are sent anywhere.</p><p>You can delete local data at any time from your results page.</p></div></dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
