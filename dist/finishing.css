@@ -43,7 +43,31 @@
 .cover-bottom span {
   font-size: 0.75rem;
   color: var(--muted);
-  max-width: 26rem;
+  max-width: 35rem;
+  line-height: 1.9;
+}
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 24px;
+  padding: 0 0.6rem;
+  margin: 0 0.15rem;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 500 0.75rem var(--sans);
+  text-decoration: none;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.source-pill svg {
+  width: 11px;
+  height: 11px;
+}
+.source-pill:hover {
+  background: var(--paper-2);
+  border-color: var(--ink);
 }
 .art-note {
   font: italic 1rem/1.5 var(--serif);
