@@ -381,6 +381,10 @@ input[type="checkbox"] {
 main:focus {
   outline: none;
 }
+.page h1.question-copy {
+  font-family: var(--sans);
+  font-weight: 400;
+}
 .cover-description br:after {
   content: " ";
 }

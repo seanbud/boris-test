@@ -320,10 +320,16 @@ window.addEventListener("keydown", (e) => {
   if (/^[0-5]$/.test(e.key)) {
     e.preventDefault();
     select(e.key === "0" ? null : Number(e.key));
-  } else if (!onButton && (e.key === "ArrowRight" || e.key === "Enter")) {
+  } else if (
+    (!onButton || e.target.closest("[data-value]")) &&
+    (e.key === "ArrowRight" || e.key === "Enter")
+  ) {
     e.preventDefault();
     next();
-  } else if (!onButton && e.key === "ArrowLeft") {
+  } else if (
+    (!onButton || e.target.closest("[data-value]")) &&
+    e.key === "ArrowLeft"
+  ) {
     e.preventDefault();
     previous();
   }
